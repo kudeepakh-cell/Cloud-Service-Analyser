@@ -22,7 +22,14 @@ export default function ServiceCard({ service, selectedProviders }) {
       {/* Card header */}
       <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-2 border-b border-slate-100">
         <div className="min-w-0">
-          <p className="text-xs text-slate-400 font-mono truncate">{service.docker_image}</p>
+          <div className="flex items-center gap-1.5">
+            <p className="text-xs text-slate-400 font-mono truncate">{service.docker_image}</p>
+            {service.image_tag && service.image_tag !== 'latest' && (
+              <span className="text-xs font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200 rounded px-1.5 py-0.5 flex-shrink-0">
+                v{service.image_tag}
+              </span>
+            )}
+          </div>
           <h3 className="text-sm font-bold text-slate-900 mt-0.5">{service.docker_name}</h3>
           <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{service.description}</p>
         </div>

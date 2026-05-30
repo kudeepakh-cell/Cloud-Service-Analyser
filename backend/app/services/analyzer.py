@@ -30,6 +30,21 @@ def _normalise_image(image: str) -> str:
     return image
 
 
+def _extract_image_tag(image: str) -> str:
+    """Return the tag portion of an image reference, defaulting to 'latest'."""
+    image = image.strip()
+    # Handle digest references (sha256:…)
+    if "@" in image:
+        return image.split("@", 1)[1]
+    parts = image.split(":")
+    if len(parts) >= 2:
+        tag = parts[-1]
+        # Ignore registry port numbers (e.g. localhost:5000/img)
+        if "/" not in tag:
+            return tag
+    return "latest"
+
+
 def _detect_service_type(image_name: str) -> str:
     """Return the catalog key that best matches the Docker image name."""
     normalised = _normalise_image(image_name)
@@ -88,6 +103,7 @@ def _build_detected_service(
     return DetectedService(
         docker_name=docker_name,
         docker_image=image,
+        image_tag=_extract_image_tag(image),
         service_type=service_type,
         category=catalog_entry["category"],
         description=catalog_entry["description"],

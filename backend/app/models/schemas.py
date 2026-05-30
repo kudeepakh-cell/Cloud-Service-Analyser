@@ -19,6 +19,7 @@ class CloudServiceInfo(BaseModel):
 class DetectedService(BaseModel):
     docker_name: str
     docker_image: str
+    image_tag: str = "latest"          # e.g. "15", "7.2", "alpine"
     service_type: str
     category: str
     description: str
