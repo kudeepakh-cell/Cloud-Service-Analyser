@@ -39,7 +39,7 @@ export default function ServiceCard({ service, selectedProviders }) {
       </div>
 
       {/* Flags row */}
-      {(service.has_volumes || service.ports.length > 0 || service.has_sensitive_env) && (
+      {(service.has_volumes || service.ports.length > 0 || service.has_sensitive_env || service.resource_limits) && (
         <div className="flex flex-wrap gap-1.5 px-4 py-2 border-b border-slate-100 bg-slate-50/50">
           {service.has_volumes && (
             <span className="text-xs bg-purple-50 text-purple-700 border border-purple-200 rounded-full px-2 py-0.5">💾 Volumes</span>
@@ -49,6 +49,12 @@ export default function ServiceCard({ service, selectedProviders }) {
           )}
           {service.has_sensitive_env && (
             <span className="text-xs bg-red-50 text-red-700 border border-red-200 rounded-full px-2 py-0.5">⚠️ Sensitive env vars</span>
+          )}
+          {service.resource_limits?.cpu && (
+            <span className="text-xs bg-amber-50 text-amber-700 border border-amber-200 rounded-full px-2 py-0.5">⚙️ CPU {service.resource_limits.cpu}</span>
+          )}
+          {service.resource_limits?.memory && (
+            <span className="text-xs bg-teal-50 text-teal-700 border border-teal-200 rounded-full px-2 py-0.5">🧠 RAM {service.resource_limits.memory}</span>
           )}
         </div>
       )}

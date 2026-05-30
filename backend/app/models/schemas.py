@@ -27,6 +27,7 @@ class DetectedService(BaseModel):
     ports: List[str]
     has_volumes: bool
     has_sensitive_env: bool
+    resource_limits: Optional[Dict[str, str]] = None   # {"cpu": "0.5", "memory": "512m"}
     cloud_mappings: Dict[str, CloudServiceInfo]
 
 

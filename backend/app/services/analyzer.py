@@ -78,6 +78,24 @@ def _extract_ports(service_def: Dict[str, Any]) -> List[str]:
     return result
 
 
+def _extract_resource_limits(service_def: Dict[str, Any]) -> Dict[str, str] | None:
+    """Parse deploy.resources.limits for CPU and memory constraints."""
+    try:
+        limits = service_def.get("deploy", {}).get("resources", {}).get("limits", {})
+        if not limits:
+            return None
+        result: Dict[str, str] = {}
+        if "cpus" in limits:
+            result["cpu"] = str(limits["cpus"])
+        elif "cpu" in limits:
+            result["cpu"] = str(limits["cpu"])
+        if "memory" in limits:
+            result["memory"] = str(limits["memory"])
+        return result if result else None
+    except Exception:
+        return None
+
+
 def _build_cloud_mappings(service_type: str) -> Dict[str, CloudServiceInfo]:
     catalog_entry = CLOUD_SERVICE_CATALOG.get(service_type, CLOUD_SERVICE_CATALOG["application"])
     mappings: Dict[str, CloudServiceInfo] = {}
@@ -111,6 +129,7 @@ def _build_detected_service(
         ports=_extract_ports(service_def),
         has_volumes=bool(service_def.get("volumes")),
         has_sensitive_env=_has_sensitive_env(service_def),
+        resource_limits=_extract_resource_limits(service_def),
         cloud_mappings=_build_cloud_mappings(service_type),
     )
 
