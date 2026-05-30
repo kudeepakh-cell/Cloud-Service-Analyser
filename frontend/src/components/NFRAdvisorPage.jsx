@@ -146,6 +146,71 @@ function ScoreBar({ value, max = 100, color = 'bg-sky-500' }) {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
+// ScoreBarWithTooltip
+// ──────────────────────────────────────────────────────────────────────────────
+const SCORE_EXPLANATIONS = {
+  reliability_fit: {
+    label: 'Reliability Fit',
+    explain: (v) => v >= 80
+      ? 'Meets or exceeds your availability SLA and disaster recovery requirements.'
+      : v >= 55
+      ? 'Partially meets SLA requirements — consider adding redundancy.'
+      : 'May struggle to meet your stated SLA without significant configuration.',
+  },
+  cost_fit: {
+    label: 'Cost Fit',
+    explain: (v) => v >= 80
+      ? 'Estimated cost fits comfortably within your monthly budget.'
+      : v >= 55
+      ? 'Cost is borderline — monitor usage to avoid overrun.'
+      : 'Estimated cost may exceed your budget. Consider reserved instances or downsizing.',
+  },
+  compliance_fit: {
+    label: 'Compliance Fit',
+    explain: (v) => v >= 80
+      ? 'Provides all required certifications and compliance controls.'
+      : v >= 55
+      ? 'Covers most compliance requirements — verify specific controls manually.'
+      : 'Gaps exist for your required compliance standards. Review certifications carefully.',
+  },
+  scalability_fit: {
+    label: 'Scalability Fit',
+    explain: (v) => v >= 80
+      ? 'Well-suited to your scaling pattern, growth trajectory, and concurrency needs.'
+      : v >= 55
+      ? 'Can scale to your needs with some manual configuration.'
+      : 'May require significant custom work to meet your scaling demands.',
+  },
+}
+
+function ScoreBarWithTooltip({ value, max = 100, color = 'bg-sky-500', dimension }) {
+  const [visible, setVisible] = useState(false)
+  const pct = Math.round((value / max) * 100)
+  const info = SCORE_EXPLANATIONS[dimension]
+
+  return (
+    <div
+      className="relative flex items-center gap-2"
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      <div className="flex-1 bg-slate-200 rounded-full h-2 cursor-help">
+        <div className={`${color} h-2 rounded-full transition-all`} style={{ width: `${pct}%` }} />
+      </div>
+      <span className="text-xs text-slate-500 w-10 text-right">{value}</span>
+
+      {visible && info && (
+        <div className="absolute bottom-full left-0 mb-2 z-50 w-56 bg-slate-900 text-white text-xs rounded-lg px-3 py-2 shadow-xl pointer-events-none">
+          <p className="font-semibold mb-1">{info.label}: {value}/100</p>
+          <p className="text-slate-300 leading-snug">{info.explain(value)}</p>
+          <div className="absolute bottom-[-5px] left-4 w-2.5 h-2.5 bg-slate-900 rotate-45" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
 // Script Viewer
 // ──────────────────────────────────────────────────────────────────────────────
 function ScriptViewer({ scriptResult, provider }) {
@@ -415,16 +480,16 @@ function NFRResults({ nfrResult, nfrData, onBack }) {
                     <span className="text-xs text-slate-400">/100</span>
                   </td>
                   <td className="px-4 py-3">
-                    <ScoreBar value={s.reliability_fit} color={s.reliability_fit >= 80 ? 'bg-emerald-500' : 'bg-amber-400'} />
+                    <ScoreBarWithTooltip value={s.reliability_fit} dimension="reliability_fit" color={s.reliability_fit >= 80 ? 'bg-emerald-500' : 'bg-amber-400'} />
                   </td>
                   <td className="px-4 py-3">
-                    <ScoreBar value={s.cost_fit} color="bg-sky-500" />
+                    <ScoreBarWithTooltip value={s.cost_fit} dimension="cost_fit" color="bg-sky-500" />
                   </td>
                   <td className="px-4 py-3">
-                    <ScoreBar value={s.compliance_fit} color={s.compliance_fit >= 80 ? 'bg-emerald-500' : 'bg-orange-400'} />
+                    <ScoreBarWithTooltip value={s.compliance_fit} dimension="compliance_fit" color={s.compliance_fit >= 80 ? 'bg-emerald-500' : 'bg-orange-400'} />
                   </td>
                   <td className="px-4 py-3">
-                    <ScoreBar value={s.scalability_fit} color="bg-violet-500" />
+                    <ScoreBarWithTooltip value={s.scalability_fit} dimension="scalability_fit" color="bg-violet-500" />
                   </td>
                   <td className="px-3 py-3 text-center font-semibold text-slate-700">
                     ${s.estimated_monthly_cost.toFixed(0)}
