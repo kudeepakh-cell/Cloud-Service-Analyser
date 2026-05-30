@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+  # ── FastAPI backend ───────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cloud-analyzer-backend
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - cloud-analyzer-net
+    # Backend is only reachable internally via the nginx proxy;
+    # remove the ports block below if you don't need direct access.
+    # ports:
+    #   - "8000:8000"
+
+  # ── React frontend (nginx) ────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cloud-analyzer-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - cloud-analyzer-net
+
+networks:
+  cloud-analyzer-net:
+    driver: bridge
