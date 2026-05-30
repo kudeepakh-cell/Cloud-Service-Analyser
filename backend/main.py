@@ -1,9 +1,11 @@
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+import io
+import zipfile
 import uvicorn
 
 from app.models.schemas import AnalysisResult, NFRInput, NFRAnalysisResult, ScriptRequest, ScriptGenerationResult
@@ -91,6 +93,30 @@ async def generate_scripts_endpoint(request: Request, req: ScriptRequest):
         return generate_scripts(req)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/scripts/zip", tags=["Scripts"])
+@limiter.limit("15/minute")
+async def download_scripts_zip(request: Request, req: ScriptRequest):
+    """Generate all scripts and return them as a downloadable ZIP archive."""
+    try:
+        result = generate_scripts(req)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for script in result.scripts:
+            filename = script.filename if hasattr(script, "filename") and script.filename else f"{script.name}"
+            zf.writestr(filename, script.content)
+
+    buf.seek(0)
+    safe_name = req.project_name.replace(" ", "_")
+    return StreamingResponse(
+        buf,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{safe_name}_scripts.zip"'},
+    )
 
 
 if __name__ == "__main__":

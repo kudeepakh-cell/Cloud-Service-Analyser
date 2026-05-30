@@ -20,3 +20,8 @@ export async function generateScripts(req) {
   const { data } = await api.post('/scripts/generate', req)
   return data
 }
+
+export async function downloadScriptsZip(req) {
+  const response = await api.post('/scripts/zip', req, { responseType: 'blob' })
+  return response
+}

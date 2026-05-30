@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { analyzeNFR, generateScripts } from '../api'
+import { analyzeNFR, generateScripts, downloadScriptsZip } from '../api'
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -217,6 +217,7 @@ function ScriptViewer({ scriptResult, provider }) {
   const [activeCategory, setActiveCategory] = useState(scriptResult.scripts[0]?.category ?? 'terraform')
   const [activeFile, setActiveFile] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [zipping, setZipping] = useState(false)
 
   const byCategory = {}
   for (const s of scriptResult.scripts) {
@@ -245,6 +246,31 @@ function ScriptViewer({ scriptResult, provider }) {
     URL.revokeObjectURL(a.href)
   }
 
+  async function handleDownloadZip() {
+    setZipping(true)
+    try {
+      const response = await downloadScriptsZip({
+        nfr: scriptResult._nfr,
+        selected_provider: provider,
+        project_name: scriptResult.project_name,
+        services: scriptResult._services ?? [],
+        include_monitoring: true,
+        include_security: true,
+        include_backup: true,
+      })
+      const url = URL.createObjectURL(response.data)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${scriptResult.project_name}_scripts.zip`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      // silently ignore — user can fall back to per-file download
+    } finally {
+      setZipping(false)
+    }
+  }
+
   return (
     <div className="space-y-4">
       {/* Header */}
@@ -264,6 +290,13 @@ function ScriptViewer({ scriptResult, provider }) {
           <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full font-medium">
             {scriptResult.scripts.length} files generated
           </span>
+          <button
+            onClick={handleDownloadZip}
+            disabled={zipping}
+            className="text-sm bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white px-4 py-1.5 rounded-lg font-medium transition-colors"
+          >
+            {zipping ? '⏳ Packing…' : '⬇ Download ZIP'}
+          </button>
         </div>
 
         {/* Setup instructions */}
