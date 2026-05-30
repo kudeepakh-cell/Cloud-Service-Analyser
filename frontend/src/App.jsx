@@ -3,6 +3,8 @@ import Header from './components/Header'
 import FileUpload from './components/FileUpload'
 import AnalysisResults from './components/AnalysisResults'
 import NFRAdvisorPage from './components/NFRAdvisorPage'
+import HistoryPanel from './components/HistoryPanel'
+import { useAnalysisHistory } from './hooks/useAnalysisHistory'
 import { analyzeCompose } from './api'
 
 const MODES = [
@@ -18,6 +20,7 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem('darkMode') === 'true'
   })
+  const { history, addEntry, removeEntry, clearHistory } = useAnalysisHistory()
 
   useEffect(() => {
     if (darkMode) {
@@ -35,6 +38,7 @@ export default function App() {
     try {
       const data = await analyzeCompose(file)
       setResult(data)
+      addEntry(data)
     } catch (err) {
       const detail = err.response?.data?.detail
       setError(detail || 'An unexpected error occurred. Please try again.')
@@ -97,6 +101,13 @@ export default function App() {
                   <span className="font-semibold">Error: </span>{error}
                 </div>
               )}
+
+              <HistoryPanel
+                history={history}
+                onRestore={(r) => setResult(r)}
+                onRemove={removeEntry}
+                onClear={clearHistory}
+              />
 
               <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
