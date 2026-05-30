@@ -278,3 +278,328 @@ class ServiceCatalogResult(BaseModel):
     categories: List[str]
     services: List[CatalogService]
 
+
+# ── ADR Generator Models ──────────────────────────────────────────────────────
+
+class ADROption(BaseModel):
+    name: str
+    pros: List[str]
+    cons: List[str]
+    score: Optional[float] = None
+
+
+class ADRInput(BaseModel):
+    title: str
+    context: str
+    options: List[str]
+    constraints: List[str] = []
+    team_size: int = 5
+    budget_usd: float = 1000.0
+
+
+class ADRResult(BaseModel):
+    title: str
+    date: str
+    status: str
+    context: str
+    decision: str
+    rationale: str
+    options: List[ADROption]
+    consequences_positive: List[str]
+    consequences_negative: List[str]
+    markdown: str
+
+
+# ── Cost Estimator Models ─────────────────────────────────────────────────────
+
+class MonthlyProjection(BaseModel):
+    month: int
+    costs: Dict[str, float]
+
+
+class CostEstimatorInput(BaseModel):
+    service_types: List[str]
+    throughput_rps: int = 100
+    data_storage_gb: int = 50
+    concurrent_users: int = 1000
+    monthly_growth_pct: float = 10.0
+    months: int = 12
+    providers: List[str] = []
+
+
+class CostEstimatorResult(BaseModel):
+    baseline_monthly: Dict[str, float]
+    projections: List[MonthlyProjection]
+    cheapest_provider: str
+    break_even_notes: List[str]
+    recommendations: List[str]
+
+
+# ── Migration Readiness Models ────────────────────────────────────────────────
+
+class ServiceMigrationItem(BaseModel):
+    name: str
+    service_type: str
+    effort: str
+    risk: str
+    notes: str
+    portability_score: int
+
+
+class MigrationReadinessInput(BaseModel):
+    compose_yaml: str
+    target_provider: str = "aws"
+    strategy: str = "re-platform"
+
+
+class MigrationReadinessResult(BaseModel):
+    readiness_score: int
+    grade: str
+    total_services: int
+    services: List[ServiceMigrationItem]
+    effort_summary: Dict[str, int]
+    recommended_strategy: str
+    phases: List[Dict[str, Any]]
+    estimated_weeks: int
+
+
+# ── Security Checker Models ───────────────────────────────────────────────────
+
+class SecurityFinding(BaseModel):
+    severity: str
+    category: str
+    service: str
+    finding: str
+    remediation: str
+    cwe: Optional[str] = None
+
+
+class ComplianceGap(BaseModel):
+    framework: str
+    control: str
+    status: str
+    detail: str
+
+
+class SecurityCheckerInput(BaseModel):
+    compose_yaml: str
+    compliance_frameworks: List[str] = []
+
+
+class SecurityCheckerResult(BaseModel):
+    overall_score: int
+    risk_level: str
+    findings: List[SecurityFinding]
+    compliance_gaps: List[ComplianceGap]
+    hardened_compose: str
+    summary: Dict[str, int]
+
+
+# ── API Validator Models ──────────────────────────────────────────────────────
+
+class APIViolation(BaseModel):
+    severity: str
+    rule: str
+    location: str
+    detail: str
+    suggestion: str
+
+
+class APIValidatorInput(BaseModel):
+    spec_text: str
+    spec_format: str = "openapi"
+    check_breaking_changes: bool = False
+    previous_spec_text: Optional[str] = None
+
+
+class APIValidatorResult(BaseModel):
+    is_valid: bool
+    score: int
+    violations: List[APIViolation]
+    stats: Dict[str, Any]
+    summary: str
+
+
+# ── IaC Linter Models ─────────────────────────────────────────────────────────
+
+class IaCIssue(BaseModel):
+    severity: str
+    rule_id: str
+    resource: str
+    line: Optional[int] = None
+    issue: str
+    fix: str
+
+
+class IaCLinterInput(BaseModel):
+    iac_text: str
+    tool: str = "terraform"
+    provider: str = "aws"
+
+
+class IaCLinterResult(BaseModel):
+    score: int
+    issues: List[IaCIssue]
+    summary: Dict[str, int]
+    recommendations: List[str]
+
+
+# ── Observability Recommender Models ─────────────────────────────────────────
+
+class ObsTool(BaseModel):
+    name: str
+    category: str
+    type: str
+    monthly_cost_usd: float
+    pros: List[str]
+    cons: List[str]
+
+
+class ObsStack(BaseModel):
+    name: str
+    tools: List[ObsTool]
+    total_monthly_cost: float
+    operational_overhead: str
+    pros: List[str]
+    cons: List[str]
+
+
+class ObservabilityInput(BaseModel):
+    service_types: List[str] = []
+    provider: str = "aws"
+    monthly_budget_usd: float = 200.0
+    team_size: int = 5
+    team_expertise: str = "mid"
+
+
+class ObservabilityResult(BaseModel):
+    recommended_stack: ObsStack
+    all_stacks: List[ObsStack]
+    compose_snippet: str
+
+
+# ── Team Topology Models ──────────────────────────────────────────────────────
+
+class TeamOwnership(BaseModel):
+    service: str
+    domain: str
+    team_type: str
+    suggested_team: str
+    ownership_clarity: str
+
+
+class TeamTopologyInput(BaseModel):
+    services: List[str]
+    team_names: List[str] = []
+    team_size: int = 10
+    org_type: str = "startup"
+
+
+class TeamTopologyResult(BaseModel):
+    ownership_map: List[TeamOwnership]
+    raci_markdown: str
+    codeowners_content: str
+    topology_recommendations: List[str]
+    unowned_services: List[str]
+
+
+# ── DR Planner Models ─────────────────────────────────────────────────────────
+
+class DRStrategy(BaseModel):
+    name: str
+    description: str
+    rto_minutes: int
+    rpo_minutes: int
+    monthly_cost_usd: float
+    complexity: str
+
+
+class ChaosTest(BaseModel):
+    name: str
+    description: str
+    tool: str
+    command: str
+
+
+class DRPlannerInput(BaseModel):
+    services: List[str]
+    provider: str = "aws"
+    rto_minutes: int = 60
+    rpo_minutes: int = 15
+    monthly_budget_usd: float = 500.0
+
+
+class DRPlannerResult(BaseModel):
+    recommended_strategy: DRStrategy
+    all_strategies: List[DRStrategy]
+    runbook: str
+    chaos_tests: List[ChaosTest]
+    estimated_monthly_cost_usd: float
+
+
+# ── Vulnerability Scanner Models ──────────────────────────────────────────────
+
+class Vulnerability(BaseModel):
+    cve_id: str
+    service: str
+    image: str
+    severity: str
+    cvss_score: float
+    description: str
+    fixed_in: Optional[str] = None
+    remediation: str
+
+
+class VulnScannerInput(BaseModel):
+    compose_yaml: str
+
+
+class VulnScannerResult(BaseModel):
+    total_services: int
+    vulnerabilities: List[Vulnerability]
+    risk_score: int
+    summary: Dict[str, int]
+    recommendations: List[str]
+
+
+# ── Runbook Generator Models ──────────────────────────────────────────────────
+
+class RunbookInput(BaseModel):
+    compose_yaml: str
+    provider: str = "aws"
+    ci_cd_tool: str = "github_actions"
+    git_workflow: str = "github_flow"
+    project_name: str = "my-project"
+
+
+class RunbookResult(BaseModel):
+    onboarding_guide: str
+    deploy_runbook: str
+    rollback_runbook: str
+    scaling_runbook: str
+    incident_runbook: str
+
+
+# ── Portability Scorer Models ─────────────────────────────────────────────────
+
+class PortabilityItem(BaseModel):
+    service_name: str
+    image: str
+    service_type: str
+    portability_score: int
+    portability_label: str
+    lock_in_factors: List[str]
+    portable_alternatives: List[str]
+
+
+class PortabilityScorerInput(BaseModel):
+    compose_yaml: str
+
+
+class PortabilityScorerResult(BaseModel):
+    overall_score: float
+    overall_label: str
+    items: List[PortabilityItem]
+    recommendations: List[str]
+    migration_effort: str
+

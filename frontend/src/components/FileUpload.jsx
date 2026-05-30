@@ -42,7 +42,9 @@ export default function FileUpload({ onUpload, loading }) {
       className={`
         relative border-2 border-dashed rounded-2xl px-8 py-14 text-center cursor-pointer
         transition-all duration-200 select-none
-        ${dragOver ? 'border-sky-400 bg-sky-50' : 'border-slate-300 bg-white hover:border-sky-400 hover:bg-sky-50'}
+        ${dragOver
+          ? 'border-sky-400 bg-sky-50 dark:bg-sky-900/20'
+          : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/20'}
         ${loading ? 'opacity-60 cursor-not-allowed' : ''}
       `}
     >
@@ -62,18 +64,18 @@ export default function FileUpload({ onUpload, loading }) {
             <path className="opacity-75" fill="currentColor"
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
-          <p className="text-slate-500 font-medium">Analysing services…</p>
+          <p className="text-slate-500 dark:text-slate-400 font-medium">Analysing services…</p>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3">
-          <svg className="w-12 h-12 text-slate-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.2} stroke="currentColor">
+          <svg className="w-12 h-12 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" strokeWidth={1.2} stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round"
               d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
           </svg>
-          <p className="text-slate-600 font-semibold text-lg">
+          <p className="text-slate-600 dark:text-slate-300 font-semibold text-lg">
             {fileName ? `Re-upload or drop another file` : 'Drag & drop your docker-compose.yml'}
           </p>
-          <p className="text-slate-400 text-sm">or <span className="text-sky-600 font-medium underline">click to browse</span></p>
+          <p className="text-slate-400 dark:text-slate-500 text-sm">or <span className="text-sky-600 dark:text-sky-400 font-medium underline">click to browse</span></p>
           {fileName && (
             <span className="mt-1 text-xs bg-sky-100 text-sky-700 px-3 py-1 rounded-full font-medium">{fileName}</span>
           )}

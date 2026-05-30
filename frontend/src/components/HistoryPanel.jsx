@@ -1,19 +1,25 @@
 export default function HistoryPanel({ history, onRestore, onRemove, onClear }) {
-  if (history.length === 0) return null
-
   return (
     <div className="mt-8">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
           📂 Recent Analyses
         </h3>
-        <button
-          onClick={onClear}
-          className="text-xs text-red-500 hover:underline"
-        >
-          Clear all
-        </button>
+        {history.length > 0 && (
+          <button
+            onClick={onClear}
+            className="text-xs text-red-500 hover:underline"
+          >
+            Clear all
+          </button>
+        )}
       </div>
+
+      {history.length === 0 && (
+        <p className="text-xs text-slate-400 dark:text-slate-500 text-center py-4 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+          No analyses saved yet. Upload a compose file and results will appear here.
+        </p>
+      )}
 
       <div className="space-y-2">
         {history.map(entry => (

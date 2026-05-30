@@ -1,9 +1,46 @@
 # Cloud Service Analyser
 
-A full-stack web application that helps engineering teams choose the right cloud provider for their workload. It has two modes:
+A full-stack web application that helps software teams and individuals with every aspect of cloud architecture — from initial provider selection through to security hardening, team organisation, and operational runbooks.
 
-1. **Compose Analyzer** — upload a `docker-compose.yml` and instantly compare managed cloud equivalents across **7 providers** (AWS, Azure, GCP, DigitalOcean, Oracle Cloud, IBM Cloud, Linode/Akamai) with real pricing data, gap analysis, and a consolidated comparison matrix.
-2. **NFR Advisor** — fill in your Non-Functional Requirements (availability SLA, latency, throughput, compliance, team size, budget, etc.) and get a scored ranking of all 7 providers with per-service cost breakdowns, architecture notes, and auto-generated Terraform / CI/CD / Kubernetes / setup scripts for the provider you pick.
+The toolkit is split across **4 categories** with **14 built-in tools**, all running locally with no external API dependencies.
+
+---
+
+## Tools
+
+### 🔍 Analysis
+
+| Tool | Description |
+|---|---|
+| **Compose Analyzer** | Upload a `docker-compose.yml` to map services to managed cloud equivalents across 7 providers with real pricing, gap analysis, and a consolidated comparison matrix |
+| **Migration Readiness** | Score your stack's migration complexity, pick a strategy (lift-and-shift / re-platform / re-architect), and get a phased migration plan |
+| **Portability Scorer** | Per-service portability scores (1–5), lock-in factor detection, and portable alternative suggestions for target providers |
+| **Vulnerability Scanner** | Scan container images for known CVEs from a curated vulnerability database; results grouped by image and sorted by severity |
+
+### 🧠 Advisor
+
+| Tool | Description |
+|---|---|
+| **NFR Advisor** | Define Non-Functional Requirements (availability, latency, compliance, budget, etc.) → scored provider ranking + auto-generated Terraform / CI-CD / Kubernetes / setup scripts |
+| **Cost Estimator** | Project 12-month cloud spend from a Compose file with RPS, concurrency, data, and growth-rate inputs |
+| **Observability Recommender** | Budget- and expertise-aware stack selection (self-hosted Prometheus/Grafana, Grafana Cloud, Datadog, cloud-native, New Relic) with ready-to-use compose snippets |
+| **DR Planner** | RTO/RPO-driven disaster recovery strategy (Active-Active → Backup & Restore), chaos test commands, and a generated runbook |
+
+### 🔒 Security
+
+| Tool | Description |
+|---|---|
+| **Security Checker** | Detect Compose misconfigurations — hardcoded secrets, privileged containers, dangerous ports, unpinned tags — mapped to SOC2, GDPR, HIPAA, PCI-DSS, ISO27001 controls |
+| **IaC Linter** | Static analysis for Terraform / CloudFormation / Bicep: hardcoded credentials, wildcard IAM, open ingress, missing tags, no remote backend, and more |
+
+### 🛠 Dev Tools
+
+| Tool | Description |
+|---|---|
+| **ADR Generator** | Score options against constraints, select a winner, and produce a complete Architecture Decision Record in Markdown |
+| **API Validator** | Validate OpenAPI / Swagger specs against REST best practices; optional breaking-change detection against a previous spec version |
+| **Team Topology Mapper** | Map services to domain ownership using Team Topologies patterns; generate RACI tables and CODEOWNERS files |
+| **Runbook Generator** | Generate onboarding, deploy, rollback, scaling, and incident runbooks for any CI/CD tool and Git workflow |
 
 ---
 
@@ -11,7 +48,7 @@ A full-stack web application that helps engineering teams choose the right cloud
 
 | Compose Analyzer | NFR Advisor |
 |---|---|
-| Upload a `docker-compose.yml` → get service mappings, costs, and gap analysis | Answer ~35 NFR questions → ranked providers + scripts |
+| Upload a `docker-compose.yml` → service mappings, costs, gap analysis | Answer NFR questions → ranked providers + scripts |
 
 ---
 
@@ -35,17 +72,29 @@ CloudServices/
 │
 ├── backend/
 │   ├── Dockerfile                 # python:3.11-slim, port 8000
-│   ├── main.py                    # FastAPI app + all route definitions
+│   ├── main.py                    # FastAPI app + all 16 route definitions
 │   ├── requirements.txt
 │   └── app/
 │       ├── models/
 │       │   └── schemas.py         # Pydantic models (request & response)
 │       └── services/
-│           ├── cloud_catalog.py   # 23 service types × 7 providers, real pricing
-│           ├── analyzer.py        # Compose analysis orchestration
-│           ├── parser.py          # docker-compose YAML parser
-│           ├── nfr_analyzer.py    # NFR scoring engine + actual cost tables
-│           └── script_generator.py# Terraform / CI-CD / K8s / bash generator
+│           ├── cloud_catalog.py         # 23 service types × 7 providers, real pricing
+│           ├── analyzer.py              # Compose analysis orchestration
+│           ├── parser.py                # docker-compose YAML parser
+│           ├── nfr_analyzer.py          # NFR scoring engine + actual cost tables
+│           ├── script_generator.py      # Terraform / CI-CD / K8s / bash generator
+│           ├── adr_generator.py         # ADR option scoring + Markdown output
+│           ├── cost_estimator.py        # 12-month cost projection engine
+│           ├── migration_assessor.py    # Migration readiness + phased plan
+│           ├── security_checker.py      # Compose security + compliance mapping
+│           ├── api_validator.py         # OpenAPI spec linter + breaking-change diff
+│           ├── iac_linter.py            # Terraform / CloudFormation static analysis
+│           ├── observability_recommender.py  # Stack selection by budget + expertise
+│           ├── team_topology.py         # Domain mapping + RACI + CODEOWNERS
+│           ├── dr_planner.py            # RTO/RPO strategy + chaos tests
+│           ├── vuln_scanner.py          # CVE database scan for container images
+│           ├── runbook_generator.py     # Onboarding / deploy / rollback runbooks
+│           └── portability_scorer.py   # Per-service portability scores 1–5
 │
 └── frontend/
     ├── Dockerfile                 # Multi-stage: Node 20 build → nginx:alpine
@@ -54,19 +103,31 @@ CloudServices/
     ├── vite.config.js
     ├── tailwind.config.js
     └── src/
-        ├── App.jsx                # Top-level layout + mode switcher
+        ├── App.jsx                # Vertical sidebar nav (4 categories, 14 modes)
         ├── main.jsx
-        ├── api/index.js           # Axios wrappers for all 4 endpoints
+        ├── api/index.js           # Axios wrappers for all 16 endpoints
         └── components/
             ├── Header.jsx
             ├── FileUpload.jsx
             ├── ProviderSelector.jsx
-            ├── AnalysisResults.jsx      # 5-tab results view
-            ├── ConsolidatedTable.jsx    # All-services × all-providers matrix
+            ├── AnalysisResults.jsx
+            ├── ConsolidatedTable.jsx
             ├── ServiceCard.jsx
             ├── CostComparisonChart.jsx
             ├── MissingServicesPanel.jsx
-            └── NFRAdvisorPage.jsx       # Full NFR wizard + script viewer
+            ├── NFRAdvisorPage.jsx
+            ├── ADRPage.jsx
+            ├── CostEstimatorPage.jsx
+            ├── MigrationReadinessPage.jsx
+            ├── SecurityCheckerPage.jsx
+            ├── APIValidatorPage.jsx
+            ├── IaCLinterPage.jsx
+            ├── ObservabilityPage.jsx
+            ├── TeamTopologyPage.jsx
+            ├── DRPlannerPage.jsx
+            ├── VulnScannerPage.jsx
+            ├── RunbookPage.jsx
+            └── PortabilityScorerPage.jsx
 ```
 
 ---
