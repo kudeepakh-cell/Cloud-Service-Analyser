@@ -1,4 +1,4 @@
-export default function Header() {
+export default function Header({ darkMode, onToggleDark }) {
   return (
     <header className="bg-gradient-to-r from-slate-800 to-slate-900 text-white shadow-lg">
       <div className="max-w-7xl mx-auto px-6 py-5 flex items-center gap-4">
@@ -15,18 +15,28 @@ export default function Header() {
             </p>
           </div>
         </div>
-        <div className="ml-auto flex gap-2 text-xs font-medium flex-wrap justify-end">
-          {[
-            { label: 'AWS',          color: 'bg-amber-500' },
-            { label: 'Azure',        color: 'bg-blue-500' },
-            { label: 'GCP',          color: 'bg-green-500' },
-            { label: 'DigitalOcean', color: 'bg-sky-500' },
-            { label: 'Oracle',       color: 'bg-red-600' },
-            { label: 'IBM',          color: 'bg-indigo-600' },
-            { label: 'Linode',       color: 'bg-emerald-600' },
-          ].map(({ label, color }) => (
-            <span key={label} className={`${color} text-white px-2 py-0.5 rounded-full`}>{label}</span>
-          ))}
+        <div className="ml-auto flex items-center gap-3 flex-wrap justify-end">
+          <div className="flex gap-2 text-xs font-medium flex-wrap justify-end">
+            {[
+              { label: 'AWS',          color: 'bg-amber-500' },
+              { label: 'Azure',        color: 'bg-blue-500' },
+              { label: 'GCP',          color: 'bg-green-500' },
+              { label: 'DigitalOcean', color: 'bg-sky-500' },
+              { label: 'Oracle',       color: 'bg-red-600' },
+              { label: 'IBM',          color: 'bg-indigo-600' },
+              { label: 'Linode',       color: 'bg-emerald-600' },
+            ].map(({ label, color }) => (
+              <span key={label} className={`${color} text-white px-2 py-0.5 rounded-full`}>{label}</span>
+            ))}
+          </div>
+          {/* Dark mode toggle */}
+          <button
+            onClick={onToggleDark}
+            title="Toggle dark mode"
+            className="ml-1 p-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors text-slate-200"
+          >
+            {darkMode ? '☀️' : '🌙'}
+          </button>
         </div>
       </div>
     </header>

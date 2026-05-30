@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Header from './components/Header'
 import FileUpload from './components/FileUpload'
 import AnalysisResults from './components/AnalysisResults'
@@ -15,6 +15,18 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem('darkMode') === 'true'
+  })
+
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
+    localStorage.setItem('darkMode', darkMode)
+  }, [darkMode])
 
   async function handleUpload(file) {
     setLoading(true)
@@ -42,8 +54,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Header />
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-900 transition-colors">
+      <Header darkMode={darkMode} onToggleDark={() => setDarkMode(d => !d)} />
 
       {/* Mode switcher */}
       <div className="border-b border-slate-200 bg-white sticky top-0 z-20 shadow-sm">
