@@ -16,6 +16,7 @@ import DRPlannerPage from './components/DRPlannerPage'
 import VulnScannerPage from './components/VulnScannerPage'
 import RunbookPage from './components/RunbookPage'
 import PortabilityScorerPage from './components/PortabilityScorerPage'
+import HelpPage from './components/HelpPage'
 import { useAnalysisHistory } from './hooks/useAnalysisHistory'
 import { analyzeCompose } from './api'
 
@@ -56,6 +57,13 @@ const NAV_GROUPS = [
       { id: 'apivalidator',label: '✅ API Validator' },
       { id: 'topology',    label: '👥 Team Topology' },
       { id: 'runbook',     label: '📚 Runbook Generator' },
+    ],
+  },
+  {
+    label: '',
+    color: 'slate',
+    modes: [
+      { id: 'help', label: '❓ Help & Tutorial' },
     ],
   },
 ]
@@ -202,6 +210,7 @@ export default function App() {
         {mode === 'vuln'          && <VulnScannerPage />}
         {mode === 'runbook'       && <RunbookPage />}
         {mode === 'portability'   && <PortabilityScorerPage />}
+        {mode === 'help'          && <HelpPage />}
       </main>
 
       <footer className="text-center py-4 text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200 dark:border-slate-700">
