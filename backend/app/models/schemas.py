@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 from typing import Dict, List, Optional, Any
 
 
@@ -111,6 +111,98 @@ class NFRInput(BaseModel):
 
     # Preferred providers (empty = no preference, AI decides)
     preferred_providers: List[str] = []
+
+    # ── Validators ──────────────────────────────────────────────────────────
+
+    @field_validator("availability_sla")
+    @classmethod
+    def validate_availability_sla(cls, v: str) -> str:
+        allowed = {"99", "99.9", "99.99", "99.999"}
+        if v not in allowed:
+            raise ValueError(f"availability_sla must be one of {sorted(allowed)}")
+        return v
+
+    @field_validator("latency_p99_ms")
+    @classmethod
+    def validate_latency(cls, v: int) -> int:
+        if v < 1 or v > 60_000:
+            raise ValueError("latency_p99_ms must be between 1 and 60000 ms")
+        return v
+
+    @field_validator("throughput_rps")
+    @classmethod
+    def validate_throughput(cls, v: int) -> int:
+        if v < 1 or v > 1_000_000:
+            raise ValueError("throughput_rps must be between 1 and 1,000,000")
+        return v
+
+    @field_validator("concurrent_users")
+    @classmethod
+    def validate_concurrent_users(cls, v: int) -> int:
+        if v < 1 or v > 100_000_000:
+            raise ValueError("concurrent_users must be between 1 and 100,000,000")
+        return v
+
+    @field_validator("data_storage_gb")
+    @classmethod
+    def validate_storage(cls, v: int) -> int:
+        if v < 1 or v > 10_000_000:
+            raise ValueError("data_storage_gb must be between 1 and 10,000,000 GB")
+        return v
+
+    @field_validator("data_growth_monthly_pct")
+    @classmethod
+    def validate_growth_pct(cls, v: float) -> float:
+        if v < 0 or v > 1_000:
+            raise ValueError("data_growth_monthly_pct must be between 0 and 1000")
+        return v
+
+    @field_validator("monthly_budget_usd")
+    @classmethod
+    def validate_budget(cls, v: float) -> float:
+        if v < 0 or v > 10_000_000:
+            raise ValueError("monthly_budget_usd must be between 0 and 10,000,000")
+        return v
+
+    @field_validator("team_size")
+    @classmethod
+    def validate_team_size(cls, v: int) -> int:
+        if v < 1 or v > 100_000:
+            raise ValueError("team_size must be between 1 and 100,000")
+        return v
+
+    @field_validator("team_expertise")
+    @classmethod
+    def validate_team_expertise(cls, v: str) -> str:
+        allowed = {"startup", "mid", "enterprise"}
+        if v not in allowed:
+            raise ValueError(f"team_expertise must be one of {sorted(allowed)}")
+        return v
+
+    @field_validator("scaling_pattern")
+    @classmethod
+    def validate_scaling_pattern(cls, v: str) -> str:
+        allowed = {"horizontal", "vertical", "serverless", "auto", "hybrid"}
+        if v not in allowed:
+            raise ValueError(f"scaling_pattern must be one of {sorted(allowed)}")
+        return v
+
+    @field_validator("expected_growth")
+    @classmethod
+    def validate_expected_growth(cls, v: str) -> str:
+        allowed = {"low", "moderate", "high", "hypergrowth"}
+        if v not in allowed:
+            raise ValueError(f"expected_growth must be one of {sorted(allowed)}")
+        return v
+
+    @field_validator("compliance")
+    @classmethod
+    def validate_compliance(cls, v: List[str]) -> List[str]:
+        allowed = {"HIPAA", "GDPR", "SOC2", "PCI-DSS", "FedRAMP", "ISO27001", "HITRUST", "CCPA"}
+        invalid = [c for c in v if c not in allowed]
+        if invalid:
+            raise ValueError(f"Unknown compliance standards: {invalid}. Allowed: {sorted(allowed)}")
+        return v
 
 
 class NFRProviderScore(BaseModel):
