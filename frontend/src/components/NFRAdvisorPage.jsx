@@ -25,6 +25,112 @@ const CATEGORY_ICONS = {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
+// NFR Presets
+// ──────────────────────────────────────────────────────────────────────────────
+const NFR_PRESETS = [
+  {
+    id: 'hipaa_saas',
+    label: '🏥 HIPAA SaaS Startup',
+    desc: 'Healthcare SaaS, strict compliance, small team',
+    values: {
+      availability_sla: '99.99',
+      latency_p99_ms: 300,
+      throughput_rps: 200,
+      concurrent_users: 500,
+      data_storage_gb: 100,
+      compliance: ['HIPAA', 'SOC2'],
+      encryption_at_rest: true,
+      encryption_in_transit: true,
+      data_residency_required: true,
+      multi_region: false,
+      disaster_recovery: true,
+      monthly_budget_usd: 1500,
+      team_size: 5,
+      team_expertise: 'mid',
+      project_type: 'web_api',
+      scaling_pattern: 'horizontal',
+      expected_growth: 'moderate',
+      service_types: ['database', 'cache', 'secrets', 'monitoring'],
+    },
+  },
+  {
+    id: 'ecommerce',
+    label: '🛒 High-Traffic E-Commerce',
+    desc: 'Global storefront, high availability, auto-scaling',
+    values: {
+      availability_sla: '99.99',
+      latency_p99_ms: 150,
+      throughput_rps: 2000,
+      concurrent_users: 50000,
+      data_storage_gb: 500,
+      compliance: ['PCI-DSS', 'GDPR'],
+      encryption_at_rest: true,
+      encryption_in_transit: true,
+      data_residency_required: false,
+      multi_region: true,
+      disaster_recovery: true,
+      monthly_budget_usd: 5000,
+      team_size: 20,
+      team_expertise: 'enterprise',
+      project_type: 'web_api',
+      scaling_pattern: 'auto',
+      expected_growth: 'high',
+      service_types: ['database', 'cache', 'queue', 'cdn', 'monitoring'],
+    },
+  },
+  {
+    id: 'ml_platform',
+    label: '🤖 ML / AI Platform',
+    desc: 'Data pipelines, model training, GPU workloads',
+    values: {
+      availability_sla: '99.9',
+      latency_p99_ms: 1000,
+      throughput_rps: 50,
+      concurrent_users: 100,
+      data_storage_gb: 5000,
+      compliance: [],
+      encryption_at_rest: true,
+      encryption_in_transit: true,
+      data_residency_required: false,
+      multi_region: false,
+      disaster_recovery: false,
+      monthly_budget_usd: 3000,
+      team_size: 8,
+      team_expertise: 'mid',
+      project_type: 'ml',
+      scaling_pattern: 'vertical',
+      expected_growth: 'moderate',
+      service_types: ['database', 'storage', 'queue', 'monitoring'],
+    },
+  },
+  {
+    id: 'startup_mvp',
+    label: '🚀 Lean Startup MVP',
+    desc: 'Fast launch, cost-optimised, small team',
+    values: {
+      availability_sla: '99.9',
+      latency_p99_ms: 500,
+      throughput_rps: 50,
+      concurrent_users: 500,
+      data_storage_gb: 20,
+      compliance: [],
+      encryption_at_rest: true,
+      encryption_in_transit: true,
+      data_residency_required: false,
+      multi_region: false,
+      disaster_recovery: false,
+      monthly_budget_usd: 200,
+      team_size: 3,
+      team_expertise: 'startup',
+      project_type: 'web_api',
+      scaling_pattern: 'serverless',
+      expected_growth: 'high',
+      service_types: ['database', 'cache'],
+    },
+  },
+]
+
+// ──────────────────────────────────────────────────────────────────────────────
 // ScoreBar
 // ──────────────────────────────────────────────────────────────────────────────
 function ScoreBar({ value, max = 100, color = 'bg-sky-500' }) {
@@ -776,9 +882,15 @@ export default function NFRAdvisorPage() {
   const [loading, setLoading] = useState(false)
   const [nfrResult, setNfrResult] = useState(null)
   const [error, setError] = useState(null)
+  const [appliedPreset, setAppliedPreset] = useState(null)
 
   function onChange(field, value) {
     setForm(f => ({ ...f, [field]: value }))
+  }
+
+  function applyPreset(preset) {
+    setForm(f => ({ ...f, ...preset.values }))
+    setAppliedPreset(preset.id)
   }
 
   async function handleAnalyze() {
@@ -812,6 +924,32 @@ export default function NFRAdvisorPage() {
           Define your non-functional requirements and get ranked cloud provider recommendations
           with auto-generated Terraform, CI/CD pipelines, and Kubernetes manifests.
         </p>
+      </div>
+
+      {/* Presets */}
+      <div className="mb-8">
+        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Quick-start with a preset</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {NFR_PRESETS.map(preset => (
+            <button
+              key={preset.id}
+              onClick={() => applyPreset(preset)}
+              className={`text-left rounded-xl border px-3 py-2.5 transition-colors ${
+                appliedPreset === preset.id
+                  ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-300'
+                  : 'border-slate-200 hover:border-sky-300 hover:bg-sky-50 bg-white'
+              }`}
+            >
+              <p className="text-sm font-semibold text-slate-800 leading-snug">{preset.label}</p>
+              <p className="text-xs text-slate-400 mt-0.5 leading-snug">{preset.desc}</p>
+            </button>
+          ))}
+        </div>
+        {appliedPreset && (
+          <p className="text-xs text-sky-600 mt-2">
+            ✔ Preset applied — review and adjust the form below as needed.
+          </p>
+        )}
       </div>
 
       {/* Step progress */}
