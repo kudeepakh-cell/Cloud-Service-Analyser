@@ -40,6 +40,33 @@ export default function AnalysisResults({ result, onReset }) {
   const [activeTab, setActiveTab] = useState('services')
   const [selectedProviders, setSelectedProviders] = useState(ALL_PROVIDERS.map(p => p.key))
 
+  function exportCSV() {
+    const providerKeys = ALL_PROVIDERS.map(p => p.key)
+    const headers = ['Service', 'Type', 'Image', 'Version', ...providerKeys.map(p => `${p}_min_usd`), ...providerKeys.map(p => `${p}_typical_usd`)]
+    const rows = result.detected_services.map(svc => {
+      const perProvider = providerKeys.map(pk => {
+        const rec = svc.recommendations?.find(r => r.provider === pk)
+        return rec?.cost_range?.min ?? ''
+      })
+      const typicalPerProvider = providerKeys.map(pk => {
+        const rec = svc.recommendations?.find(r => r.provider === pk)
+        return rec?.cost_range?.typical ?? ''
+      })
+      return [svc.name, svc.service_type, svc.image ?? '', svc.image_tag ?? '', ...perProvider, ...typicalPerProvider]
+    })
+
+    const csv = [headers, ...rows]
+      .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n')
+
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `${result.filename.replace(/\.[^.]+$/, '')}_analysis.csv`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
   return (
     <div>
       {/* File info + reset */}
@@ -50,12 +77,20 @@ export default function AnalysisResults({ result, onReset }) {
             <span className="ml-2 text-xs text-slate-400 font-normal">v{result.compose_version}</span>
           </p>
         </div>
-        <button
-          onClick={onReset}
-          className="text-sm text-sky-600 font-medium hover:underline"
-        >
-          ← Upload another file
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={exportCSV}
+            className="text-sm bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg px-3 py-1.5 font-medium transition-colors"
+          >
+            ⬇ Export CSV
+          </button>
+          <button
+            onClick={onReset}
+            className="text-sm text-sky-600 font-medium hover:underline"
+          >
+            ← Upload another file
+          </button>
+        </div>
       </div>
 
       <SummaryBanner result={result} />
